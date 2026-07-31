@@ -1,4 +1,4 @@
-import { createTodo } from "../util/todo";
+import { createTodo } from "../utils/todo";
 
 export function todoReducer(todos, action) {
     switch(action.type) {
@@ -15,8 +15,14 @@ export function todoReducer(todos, action) {
         case "DELETE_TODO": {
             return todos.filter((todo) => todo.id !== action.payload);
         }
-        case "CLEAR_TODO": { }
-        case "RESET_TODO": { }
-        default: { }
+        case "CLEAR_TODO": {
+            return todos.filter((todo) => !todo.done)
+        }
+        case "RESET_TODO": {
+            return [];
+        }
+        default: {
+            return todos;
+        }
     }
 }
