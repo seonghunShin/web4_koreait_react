@@ -6,7 +6,7 @@ function TodoEditor({ onAddTodo }) {
   const [text, setText] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     // 3. 상태관리되고 있는 text를 props로 입력받은 함수에 전달.
@@ -18,7 +18,7 @@ function TodoEditor({ onAddTodo }) {
       return;
     }
 
-    onAddTodo(trimmedText);
+    await onAddTodo(trimmedText);
     setText("");
     setErrorMessage("");
     inputRef.current.focus();

@@ -13,14 +13,36 @@ import TodoStats from "./components/TodoStats";
 import TodoFilter from "./components/TodoFilter";
 import TodoList from "./components/TodoList";
 import TodoEditor from "./components/TodoEditor";
+import ApiTest from "./ApiTest";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "./constants/queryKeys";
+import { createTodo, deleteTodo, getTodos } from "./api/todos";
+import { toast } from "react-toastify";
 
 function App() {
 
   // todos default 세팅값을 loadTodo로 변경 해야겠다..
 
   // useReducer를 사용해서 todos를 상태관리해주세요!
-  const [todos, dispatch] = useReducer(todoReducer, undefined, loadTodos);
+  // const [todos, dispatch] = useReducer(todoReducer, undefined, loadTodos);
   const [filter, setFilter] = useState(TODO_FILTERS.ALL); // 전체보기, 완료 전 상태, 완료 후 상태
+  const queryClient = useQueryClient();
+
+  // useQuery
+  // --> API 통신 + 상태관리
+  // --> 서버한테 데이터 줘, 데이터 추가해줘
+  // --> data : todos = []
+  const {
+    data : todos = [],
+    isPending,
+    isFetching,
+    isError,
+    error,
+    refetch
+  } = useQuery({
+    queryKey : queryKeys.todos,
+    queryFn : getTodos
+  }); // api 통신으로 꺼내온 값.
 
   // 필터가 처리 된 todo
   // todo.done 상태를 기준으로
@@ -32,19 +54,50 @@ function App() {
     [todos, filter]
   );
 
+  // ReactQuery 통신을 해야하는 상황에서 상태관리를 도와주는 것.
+  // UseState만 사용해서 상태관리를 하려면 코드가 불편하고 길어지기에 ReactQuery를 사용한다.
   const stats = useMemo(() => getTodoStats(todos), [todos]);
 
   // todos가 변화할 때마다 localstorage에 올려야하니
   // saveTodos를 호출하면 되겠다..
-  useEffect(() => {
-    saveTodos(todos);
-  }, [todos]);
+  // useEffect(() => {
+  //   saveTodos(todos);
+  // }, [todos]);
 
-  const handleAddTodo = (text) => {
-    dispatch({
-      type: "ADD_TODO",
-      payload: text,
-    });
+  // 추가란
+  // API 통신으로 추가를 해야함! useMutation
+  const createMutation = useMutation({
+    // 어떤 함수 호출할지
+    mutationFn: createTodo,
+    // 통신이 성공했을 때
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: queryKeys.todos}) // 설정 안해도 에러는 안나는데 같은 요청에 대해서 여러번 못하게 하려고 추가함.
+      toast.success("할 일이 추가 되었습니다.")
+    },
+    // 통신이 실패했을 때
+    onError: () => {
+      toast.error("할 일을 추가하지 못하였습니다.")
+    }
+  });
+
+  // 호출 타겟 함수 api/todo.js에 있는 deleteTodo 위에 createMutation 참고해서 만들어 보세요.
+  const deleteMutation = useMutation({
+    mutationFn: deleteTodo,
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: queryKeys.todos})
+      toast.success("삭제를 완료하였습니다.");
+    },
+    onError: () => {
+      toast.error("삭제를 하지 못하였습니다.");
+    }
+  });
+
+  const handleAddTodo = async (text) => {
+    // dispatch({
+    //   type: "ADD_TODO",
+    //   payload: text,
+    // });
+    await createMutation.mutateAsync(text)
   };
 
   // dispatch로 보낼 함수를 만들어야 함.
@@ -128,6 +181,7 @@ function App() {
           전체 초기화
         </button>
       </section>
+      <ApiTest />
     </main>
   );
 }
