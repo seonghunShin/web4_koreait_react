@@ -5,7 +5,7 @@ function TodoItem({ todo, onToggleTodo, onDeleteTodo }) {
         <input
           type="checkbox"
           checked={todo.done}
-          onChange={() => onToggleTodo(todo.id)}
+          onChange={() => onToggleTodo(todo)}
         />
 
         <span>{todo.text}</span>

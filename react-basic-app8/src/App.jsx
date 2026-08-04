@@ -16,7 +16,7 @@ import TodoEditor from "./components/TodoEditor";
 import ApiTest from "./ApiTest";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "./constants/queryKeys";
-import { createTodo, deleteTodo, getTodos } from "./api/todos";
+import { createTodo, deleteTodo, getTodos, updateTodoDone } from "./api/todos";
 import { toast } from "react-toastify";
 
 function App() {
@@ -92,6 +92,21 @@ function App() {
     }
   });
 
+  // updateTodoDone 이라는 함수를 호출 해야 합니다.
+  // 기타 작업은 동일합니다.
+  // 하단에 보이는 handleToggleTodo에 적용 --> 일반 mutate 사용
+  // handleToggleTodo에 적용할 때 고민할 것은 매개변수를 어떤 데이터를 넘겨줄지!
+  const updateMutation = useMutation({
+    mutationFn: updateTodoDone,
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: queryKeys.todos})
+      toast.success("수정을 완료하였습니다.")
+    },
+    onError: () => {
+      toast.error("수정을 하지 못하였습니다.")
+    }
+  })
+
   const handleAddTodo = async (text) => {
     // dispatch({
     //   type: "ADD_TODO",
@@ -106,18 +121,20 @@ function App() {
   // 삭제 버튼을 눌렀을 때 무었이 실행 되어야 하는가?
   // 그 실행되는 함수는 어디서부터 오는 것인가?
   // props를 잘 쓰라는 말.
-  const handleToggleTodo = (todoId) => {
-    dispatch({
-      type: "TOGGLE_TODO",
-      payload: todoId,
-    });
+  const handleToggleTodo = (todo) => {
+    // dispatch({
+    //   type: "TOGGLE_TODO",
+    //   payload: todoId,
+    // });
+    console.log(todo.id);
+    updateMutation.mutate({todoId: todo.id, done: !todo.done});
   };
 
   const handleDeleteTodo = (todoId) => {
-    dispatch({
-      type: "DELETE_TODO",
-      payload: todoId,
-    });
+    deleteMutation.mutate(todoId);
+    // mutateAsync는 async가 적용되어서 결과를 기다리는 함수
+    // 그냥 mutate는 async가 아니기 때문에 결과를 기다리지 않습니다.
+    // 결과를 기다릴 필요가 없는 요청은 일반 mutate를 사용하시면 됩니다.
   };
 
   const handleClearCompleted = () => {
