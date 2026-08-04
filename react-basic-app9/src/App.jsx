@@ -1,10 +1,11 @@
 import './App.css'
+import KakaoMap from './components/KakaoMap';
 
 function App() {
 
   return (
     <div>
-
+      <KakaoMap />
     </div>
   );
 }
