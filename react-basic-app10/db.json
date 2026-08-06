@@ -23,6 +23,15 @@
       "author": "이영희",
       "createdAt": "2026. 7. 1. 오후 4:00:00",
       "updatedAt": "2026. 7. 1. 오후 4:00:00"
+    },
+    {
+      "id": "m679oJ4NQww",
+      "title": "asdf",
+      "content": "asdf",
+      "author": "asdf",
+      "createdAt": "2026. 8. 6. 오후 9:45:52",
+      "updatedAt": "2026. 8. 6. 오후 9:45:52"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

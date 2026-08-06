@@ -1,13 +1,35 @@
 import { useNavigate } from "react-router-dom";
+import PostForm from "../components/PostForm";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { createPost } from "../api/posts";
+import { queryKeys } from "../constants/queryKeys";
+import { toast } from "react-toastify";
 
 function PostCreatePage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
+  // const createMutation 이라는 변수에 useMutation을 사용합니다.
+  // 타겟 함수는 createPost
+  // 성공시 키 세팅
+  // toast로 등록되었다고 알려주기
+  // 실패시 toast로 실패 했다고 알려주기
+  // 아래 handleCreate 함수에서 위 createMutation 호출 하기
+  // formValues를 호출할 때 넘겨줘야 함.
+  const createmutation = useMutation({
+    mutationFn: createPost,
+    onSuccess: (createdPost) => {
+      queryClient.invalidateQueries({queryKey: queryKeys.posts})
+      toast.success('게시물 등록이 완료되었습니다.')
+    },
+    onError: () => {
+      toast.error('게시물 등록에 실패하였습니다.')
+    }
+  })
 
-    alert("다음 시간에 게시글 작성 API를 연결합니다.");
-    navigate("/posts");
+  // 작성 API를 호출 
+  const handleCreate = (formValues) => {
+    createmutation.mutate(formValues);
   };
 
   return (
@@ -20,32 +42,10 @@ function PostCreatePage() {
         </span>
       </div>
 
-      <form className="postForm" onSubmit={handleSubmit}>
-        <label>
-          제목
-          <input placeholder="제목을 입력하세요" />
-        </label>
-
-        <label>
-          작성자
-          <input placeholder="작성자를 입력하세요" />
-        </label>
-
-        <label>
-          내용
-          <textarea rows={8} placeholder="내용을 입력하세요" />
-        </label>
-
-        <div className="actionGroup">
-          <button type="button" onClick={() => navigate(-1)}>
-            취소
-          </button>
-
-          <button type="submit">
-            등록
-          </button>
-        </div>
-      </form>
+      <PostForm 
+        onSubmit={handleCreate}
+        submitLabel="등록"
+      />
     </section>
   );
 }

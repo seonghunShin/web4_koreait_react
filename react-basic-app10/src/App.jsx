@@ -17,13 +17,15 @@ function App() {
   return (
     <div>
       <Routes>
-        <Route path='/' element={<RootLayout />} />
-        <Route index element={<HomePage />} />
-        <Route path='posts' element={<PostListPage />} />
-        <Route path='posts/new' element={<PostCreatePage />} />
-        <Route path='posts/:postId' element={<PostDetailPage />} />
-        <Route path='posts/:postId/edit' element={<PostEditPage />} />
-        <Route path='*' element={<NotFoundPage />} />
+        <Route path='/' element={<RootLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path='posts' element={<PostListPage />} />
+          <Route path='posts/new' element={<PostCreatePage />} />
+          <Route path='posts/:postId' element={<PostDetailPage />} />
+          <Route path='posts/:postId/edit' element={<PostEditPage />} />
+          <Route path='*' element={<NotFoundPage />} />
+        </Route>
+        
       </Routes>
     </div>
   );
